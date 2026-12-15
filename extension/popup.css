@@ -650,3 +650,144 @@ body.expanded {
         gap: 10px;
     }
 }
+/* Searchable cookie table */
+
+.expanded #cookieList {
+    display: block;
+    margin-top: 20px;
+}
+
+.filter-panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.filter-panel input,
+.filter-panel select {
+    background: #0b1220;
+    color: #e2e8f0;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 13px;
+    outline: none;
+}
+
+.filter-panel input {
+    flex: 1;
+    min-width: 220px;
+}
+
+.filter-panel input:focus,
+.filter-panel select:focus {
+    border-color: #2dd4bf;
+}
+
+.filter-panel select {
+    cursor: pointer;
+}
+
+#resetFilters {
+    width: auto;
+    background: #334155;
+    color: white;
+    padding: 12px 20px;
+}
+
+#resetFilters:hover {
+    background: #475569;
+}
+
+#matchingCount {
+    color: #94a3b8;
+    font-size: 13px;
+    margin: 18px 0;
+}
+
+/* Table */
+
+.table-container {
+    overflow-x: auto;
+    border: 1px solid #334155;
+    border-radius: 12px;
+}
+
+.cookie-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 850px;
+    text-align: left;
+}
+
+.cookie-table th {
+    background: #1e293b;
+    color: #94a3b8;
+    padding: 16px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.cookie-table td {
+    padding: 16px;
+    font-size: 13px;
+    border-bottom: 1px solid #243244;
+    overflow-wrap: anywhere;
+}
+
+.cookie-table tbody tr:hover {
+    background: #1b293d;
+}
+
+.cookie-domain {
+    display: block;
+    color: #94a3b8;
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+.details-btn {
+    width: auto;
+    background: #123c39;
+    color: #2dd4bf;
+    border: 1px solid #0d9488;
+    padding: 8px 12px;
+    white-space: nowrap;
+    font-size: 12px;
+}
+
+.details-btn:hover {
+    background: #134e4a;
+}
+
+/* Expandable AI explanation */
+
+.explanation-row {
+    background: #0b1220;
+}
+
+.explanation-row td {
+    padding: 24px;
+}
+
+.explanation-row h3 {
+    color: #2dd4bf;
+    font-size: 15px;
+    margin: 10px 0;
+}
+
+.explanation-row p {
+    color: #cbd5e1;
+    font-size: 14px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+}
+
+.empty-table {
+    text-align: center;
+    color: #94a3b8;
+    padding: 30px !important;
+}

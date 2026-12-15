@@ -289,6 +289,10 @@ if (expandedMode) {
 // Display individual cookies
 
 function displayCookies(cookies) {
+        if (expandedMode) {
+        displayCookieTable(cookies)
+        return
+    }
 
     const list = document.getElementById('cookieList')
 
@@ -557,4 +561,305 @@ function displayAnalytics(cookies) {
     riskCard.prepend(riskTitle)
 
     chartGrid.append(riskCard, categoryCard)
+}
+// Searchable cookie table
+
+function displayCookieTable(cookies) {
+
+    const list = document.getElementById('cookieList')
+
+    list.innerHTML = `
+
+        <div class="filter-panel">
+
+            <input
+                type="text"
+                id="cookieSearch"
+                placeholder="Search cookie name or domain..."
+            >
+
+            <select id="riskFilter">
+                <option value="">All Risk Levels</option>
+                <option value="Low">Low Risk</option>
+                <option value="Medium">Medium Risk</option>
+                <option value="High">High Risk</option>
+            </select>
+
+            <select id="categoryFilter">
+                <option value="">All Categories</option>
+                <option>Essential</option>
+                <option>Functional</option>
+                <option>Analytics</option>
+                <option>Advertising</option>
+                <option>Unknown</option>
+            </select>
+
+            <select id="recommendationFilter">
+                <option value="">All Recommendations</option>
+                <option>Accept</option>
+                <option>Reject</option>
+                <option>Customize</option>
+            </select>
+
+            <button id="resetFilters">
+                Reset
+            </button>
+
+        </div>
+
+        <p id="matchingCount"></p>
+
+        <div class="table-container">
+
+            <table class="cookie-table">
+
+                <thead>
+                    <tr>
+                        <th>Cookie Name</th>
+                        <th>Category</th>
+                        <th>Party</th>
+                        <th>Risk Level</th>
+                        <th>Risk Score</th>
+                        <th>Recommendation</th>
+                        <th>AI Analysis</th>
+                    </tr>
+                </thead>
+
+                <tbody id="cookieTableBody"></tbody>
+
+            </table>
+
+        </div>
+    `
+
+    const search =
+        document.getElementById('cookieSearch')
+
+    const risk =
+        document.getElementById('riskFilter')
+
+    const category =
+        document.getElementById('categoryFilter')
+
+    const recommendation =
+        document.getElementById('recommendationFilter')
+
+    function applyFilters() {
+
+        const keyword =
+            search.value.trim().toLowerCase()
+
+        const filtered = cookies.filter(cookie => {
+
+            const matchesSearch =
+                (cookie.name || '')
+                    .toLowerCase().includes(keyword)
+                ||
+                (cookie.domain || '')
+                    .toLowerCase().includes(keyword)
+
+            const matchesRisk =
+                !risk.value ||
+                cookie.riskLevel === risk.value
+
+            const matchesCategory =
+                !category.value ||
+                cookie.category === category.value
+
+            const matchesRecommendation =
+                !recommendation.value ||
+                cookie.recommendation === recommendation.value
+
+            return matchesSearch &&
+                   matchesRisk &&
+                   matchesCategory &&
+                   matchesRecommendation
+        })
+
+        document.getElementById('matchingCount')
+            .textContent =
+                `Showing ${filtered.length} of ${cookies.length} cookies`
+
+        renderCookieRows(filtered)
+    }
+
+    search.addEventListener('input', applyFilters)
+
+    risk.addEventListener('change', applyFilters)
+
+    category.addEventListener('change', applyFilters)
+
+    recommendation.addEventListener(
+        'change',
+        applyFilters
+    )
+
+    document.getElementById('resetFilters')
+        .addEventListener('click', function () {
+
+            search.value = ''
+            risk.value = ''
+            category.value = ''
+            recommendation.value = ''
+
+            applyFilters()
+        })
+
+    applyFilters()
+}
+// Render filtered cookie rows
+
+function renderCookieRows(cookies) {
+
+    const tableBody =
+        document.getElementById('cookieTableBody')
+
+    tableBody.replaceChildren()
+
+    if (cookies.length === 0) {
+
+        const row = tableBody.insertRow()
+
+        const cell = row.insertCell()
+
+        cell.colSpan = 7
+
+        cell.className = 'empty-table'
+
+        cell.textContent = 'No matching cookies found.'
+
+        return
+    }
+
+    cookies.forEach(cookie => {
+
+        const row = tableBody.insertRow()
+
+        // Cookie name and domain
+
+        const nameCell = row.insertCell()
+
+        const name = document.createElement('strong')
+
+        name.textContent = cookie.name
+
+        const domain = document.createElement('small')
+
+        domain.textContent = cookie.domain
+
+        domain.className = 'cookie-domain'
+
+        nameCell.append(name, domain)
+
+        // Category
+
+        row.insertCell().textContent =
+            cookie.category
+
+        // First-party or third-party
+
+        row.insertCell().textContent =
+            cookie.party || 'Unknown'
+
+        // Risk level
+
+        const riskCell = row.insertCell()
+
+        riskCell.textContent = cookie.riskLevel
+
+        riskCell.className =
+            (cookie.riskLevel || '').toLowerCase()
+
+        // Risk score
+
+        row.insertCell().textContent =
+            cookie.riskScore + '/100'
+
+        // Recommendation
+
+        const recommendationCell = row.insertCell()
+
+        recommendationCell.textContent =
+            cookie.recommendation
+
+        if (cookie.recommendation === 'Accept') {
+
+            recommendationCell.className = 'low'
+
+        } else if (cookie.recommendation === 'Reject') {
+
+            recommendationCell.className = 'high'
+
+        } else {
+
+            recommendationCell.className = 'medium'
+        }
+
+        // AI explanation button
+
+        const actionCell = row.insertCell()
+
+        const button = document.createElement('button')
+
+        button.textContent = 'View Details'
+
+        button.className = 'details-btn'
+
+        actionCell.appendChild(button)
+
+        // Expandable AI explanation row
+
+        const detailsRow = tableBody.insertRow()
+
+        detailsRow.hidden = true
+
+        detailsRow.className = 'explanation-row'
+
+        const detailsCell = detailsRow.insertCell()
+
+        detailsCell.colSpan = 7
+
+        const heading = document.createElement('h3')
+
+        heading.textContent = 'AI Cookie Explanation'
+
+        const explanation = document.createElement('p')
+
+        explanation.textContent =
+            cookie.aiExplanation || 'Explanation unavailable.'
+
+        const reasonHeading = document.createElement('h3')
+
+        reasonHeading.textContent = 'Recommendation Reason'
+
+        const reason = document.createElement('p')
+
+        reason.textContent =
+            cookie.recommendationReason || 'Reason unavailable.'
+
+        const metadata = document.createElement('p')
+
+        metadata.textContent =
+            'Secure: ' + cookie.secure +
+            ' | HttpOnly: ' + cookie.httpOnly +
+            ' | SameSite: ' + (cookie.sameSite || 'Unknown')
+
+        detailsCell.append(
+            heading,
+            explanation,
+            reasonHeading,
+            reason,
+            metadata
+        )
+
+        button.addEventListener('click', function () {
+
+            detailsRow.hidden = !detailsRow.hidden
+
+            button.textContent = detailsRow.hidden
+                ? 'View Details'
+                : 'Hide Details'
+        })
+
+    })
 }
