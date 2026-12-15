@@ -6,18 +6,33 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import com.cookielens.dto.CookieDetails;
-import com.microsoft.playwright.*;
+import com.microsoft.playwright.Browser;
+import com.microsoft.playwright.BrowserContext;
+import com.microsoft.playwright.Page;
+import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.options.Cookie;
 
 @Service
 public class CookieService {
 
+    private final CookieClassifier classifier;
+    private final CookiePartyService partyService;
+
+    public CookieService(
+            CookieClassifier classifier,
+            CookiePartyService partyService) {
+
+        this.classifier = classifier;
+        this.partyService = partyService;
+    }
+
     public List<CookieDetails> scanCookies(String url) {
 
         if (!url.equals("https://www.google.com")
                 && !url.equals("https://example.com")) {
+
             throw new IllegalArgumentException(
-                "Unsupported test website");
+                    "Unsupported test website");
         }
 
         List<CookieDetails> result = new ArrayList<>();
@@ -38,14 +53,23 @@ public class CookieService {
 
             for (Cookie cookie : cookies) {
 
+                String category =
+                        classifier.classify(cookie.name);
+
+                String party =
+                        partyService.identify(
+                                page.url(), cookie.domain);
+
                 result.add(new CookieDetails(
-                    cookie.name,
-                    cookie.domain,
-                    cookie.path,
-                    cookie.expires,
-                    cookie.secure,
-                    cookie.httpOnly,
-                    String.valueOf(cookie.sameSite)
+                        cookie.name,
+                        cookie.domain,
+                        cookie.path,
+                        cookie.expires,
+                        cookie.secure,
+                        cookie.httpOnly,
+                        String.valueOf(cookie.sameSite),
+                        category,
+                        party
                 ));
             }
 

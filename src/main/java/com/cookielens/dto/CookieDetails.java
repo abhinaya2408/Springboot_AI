@@ -7,5 +7,7 @@ public record CookieDetails(
     double expires,
     boolean secure,
     boolean httpOnly,
-    String sameSite
+    String sameSite,
+    String category,
+    String party
 ) {}
