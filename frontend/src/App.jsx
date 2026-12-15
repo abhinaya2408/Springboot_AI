@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import './App.css'
+import RiskChart from './components/RiskChart'
 
 function App() {
 
@@ -89,7 +90,7 @@ function App() {
         )}
 
         {scanned && (
-          <h2>Total Cookies: {cookies.length}</h2>
+          <RiskChart cookies={cookies} />
         )}
 
         {scanned && cookies.length === 0 && (
