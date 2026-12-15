@@ -9,5 +9,6 @@ public record CookieDetails(
     boolean httpOnly,
     String sameSite,
     String category,
-    String party
+    String party,
+    String aiExplanation
 ) {}

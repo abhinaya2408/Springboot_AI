@@ -15,15 +15,18 @@ public class CookieService {
     private final CookieClassifier classifier;
     private final CookiePartyService partyService;
     private final UrlValidationService validationService;
+    private final GroqService groqService;
 
     public CookieService(
             CookieClassifier classifier,
             CookiePartyService partyService,
-            UrlValidationService validationService) {
+            UrlValidationService validationService,
+            GroqService groqService) {
 
         this.classifier = classifier;
         this.partyService = partyService;
         this.validationService = validationService;
+        this.groqService = groqService;
     }
 
     public List<CookieDetails> scanCookies(String url) {
@@ -31,6 +34,9 @@ public class CookieService {
         validationService.validate(url);
 
         List<CookieDetails> result = new ArrayList<>();
+
+        List<Cookie> cookies;
+        String finalUrl;
 
         try (Playwright playwright = Playwright.create()) {
 
@@ -54,29 +60,8 @@ public class CookieService {
 
             page.waitForTimeout(2000);
 
-            List<Cookie> cookies = context.cookies();
-
-            for (Cookie cookie : cookies) {
-
-                String category =
-                        classifier.classify(cookie.name);
-
-                String party =
-                        partyService.identify(
-                                page.url(), cookie.domain);
-
-                result.add(new CookieDetails(
-                        cookie.name,
-                        cookie.domain,
-                        cookie.path,
-                        cookie.expires,
-                        cookie.secure,
-                        cookie.httpOnly,
-                        String.valueOf(cookie.sameSite),
-                        category,
-                        party
-                ));
-            }
+            cookies = context.cookies();
+            finalUrl = page.url();
 
             context.close();
             browser.close();
@@ -85,6 +70,36 @@ public class CookieService {
 
             throw new IllegalArgumentException(
                     "Unable to scan the website");
+        }
+
+        for (Cookie cookie : cookies) {
+
+            String category =
+                    classifier.classify(cookie.name);
+
+            String party =
+                    partyService.identify(
+                            finalUrl, cookie.domain);
+
+            String explanation =
+                    groqService.explainCookie(
+                            cookie.name,
+                            cookie.domain,
+                            category,
+                            party);
+
+            result.add(new CookieDetails(
+                    cookie.name,
+                    cookie.domain,
+                    cookie.path,
+                    cookie.expires,
+                    cookie.secure,
+                    cookie.httpOnly,
+                    String.valueOf(cookie.sameSite),
+                    category,
+                    party,
+                    explanation
+            ));
         }
 
         return result;
