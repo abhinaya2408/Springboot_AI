@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CookieLens</title>
+    <link rel="stylesheet" href="popup.css">
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">🛡️</div>
+        <div>
+            <h1>CookieLens</h1>
+            <p>AI-Powered Privacy Assistant</p>
+        </div>
+    </header>
+
+    <main>
+
+        <div class="website-card">
+            <span>Current Website</span>
+            <h3 id="website">Detecting...</h3>
+        </div>
+
+        <div class="welcome">
+            <div class="shield">🛡️</div>
+            <h2>Know Your Privacy</h2>
+            <p>
+                Discover cookies, understand privacy
+                risks and make informed decisions.
+            </p>
+        </div>
+
+        <button id="scanBtn" class="primary" disabled>
+            Scan Current Website
+        </button>
+
+        <p id="status"></p>
+
+        <div id="results"></div>
+
+        <button id="dashboardBtn" class="secondary">
+            Open Full Dashboard ↗
+        </button>
+
+    </main>
+
+    <footer>
+         Privacy-first · AI-assisted analysis
+    </footer>
+
+    <script src="popup.js"></script>
+
+</body>
+</html>

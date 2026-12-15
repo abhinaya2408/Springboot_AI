@@ -1,0 +1,141 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    width: 390px;
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #0b1220;
+    color: #f8fafc;
+}
+
+header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 20px;
+    border-bottom: 1px solid #243244;
+}
+
+.logo {
+    background: #123c39;
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 25px;
+}
+
+h1 {
+    font-size: 23px;
+    margin: 0;
+    color: #2dd4bf;
+}
+
+header p {
+    font-size: 11px;
+    color: #94a3b8;
+    margin: 5px 0 0;
+}
+
+main {
+    padding: 20px;
+    max-height: 480px;
+    overflow-y: auto;
+}
+
+.website-card {
+    background: #152033;
+    padding: 15px;
+    border: 1px solid #243244;
+    border-radius: 12px;
+}
+
+.website-card span {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.website-card h3 {
+    font-size: 15px;
+    margin: 8px 0 0;
+    overflow-wrap: anywhere;
+}
+
+.welcome {
+    text-align: center;
+    padding: 24px 10px;
+}
+
+.shield {
+    font-size: 45px;
+}
+
+.welcome h2 {
+    font-size: 21px;
+    margin-bottom: 8px;
+}
+
+.welcome p {
+    color: #94a3b8;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+button {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.primary {
+    background: #0d9488;
+    color: white;
+}
+
+.primary:hover {
+    background: #0f766e;
+}
+
+.secondary {
+    background: #1e293b;
+    color: #e2e8f0;
+    border: 1px solid #334155;
+    margin-top: 12px;
+}
+
+.secondary:hover {
+    background: #334155;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+#status {
+    color: #2dd4bf;
+    text-align: center;
+    font-size: 12px;
+}
+
+footer {
+    text-align: center;
+    padding: 15px;
+    color: #94a3b8;
+    font-size: 11px;
+    border-top: 1px solid #243244;
+}
+
+::-webkit-scrollbar {
+    width: 5px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 10px;
+}
