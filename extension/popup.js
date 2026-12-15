@@ -280,6 +280,10 @@ function displayResults(cookies) {
     `
 
     displayCookies(cookies)
+
+if (expandedMode) {
+    displayAnalytics(cookies)
+}
 }
 
 // Display individual cookies
@@ -425,3 +429,132 @@ dashboardBtn.addEventListener('click', async function () {
     }
 
 })
+
+// Additional analytics for expanded dashboard
+
+function displayAnalytics(cookies) {
+
+    const total = cookies.length
+
+    const low = cookies.filter(
+        c => c.riskLevel === 'Low'
+    ).length
+
+    const medium = cookies.filter(
+        c => c.riskLevel === 'Medium'
+    ).length
+
+    const high = cookies.filter(
+        c => c.riskLevel === 'High'
+    ).length
+
+    const categories = [
+        'Essential',
+        'Functional',
+        'Analytics',
+        'Advertising',
+        'Unknown'
+    ]
+
+    const colors = [
+        '#4ade80',
+        '#60a5fa',
+        '#a78bfa',
+        '#f87171',
+        '#94a3b8'
+    ]
+
+    const analytics = document.createElement('div')
+
+    analytics.className = 'analytics-overview'
+
+    analytics.innerHTML = `
+
+        <h2 class="dashboard-heading">
+            Website Privacy Overview
+        </h2>
+
+        <div class="overview-grid">
+
+            <div class="overview-card">
+                <p>Total Cookies</p>
+                <h2 class="teal">${total}</h2>
+            </div>
+
+            <div class="overview-card">
+                <p>Low Risk</p>
+                <h2 class="low">${low}</h2>
+            </div>
+
+            <div class="overview-card">
+                <p>Medium Risk</p>
+                <h2 class="medium">${medium}</h2>
+            </div>
+
+            <div class="overview-card">
+                <p>High Risk</p>
+                <h2 class="high">${high}</h2>
+            </div>
+
+        </div>
+    `
+
+    results.prepend(analytics)
+
+    const categoryCard = document.createElement('div')
+
+    categoryCard.className = 'category-card'
+
+    categoryCard.innerHTML = `
+        <h3>Cookie Categories</h3>
+    `
+
+    categories.forEach((category, index) => {
+
+        const count = cookies.filter(
+            c => c.category === category
+        ).length
+
+        const percentage =
+            total ? count / total * 100 : 0
+
+        const row = document.createElement('div')
+
+        row.className = 'category-row'
+
+        row.innerHTML = `
+
+            <span>${category}</span>
+
+            <div class="bar-track">
+
+                <div class="bar-fill" style="
+                    width: ${percentage}%;
+                    background: ${colors[index]};
+                "></div>
+
+            </div>
+
+            <strong>${count}</strong>
+        `
+
+        categoryCard.appendChild(row)
+
+    })
+
+    const riskCard = results.querySelector('.risk-card')
+
+    const chartGrid = document.createElement('div')
+
+    chartGrid.className = 'chart-grid'
+
+    riskCard.before(chartGrid)
+
+    const riskTitle = document.createElement('h3')
+
+    riskTitle.textContent = 'Risk Distribution'
+
+    riskCard.prepend(riskTitle)
+
+    chartGrid.append(riskCard, categoryCard)
+}
