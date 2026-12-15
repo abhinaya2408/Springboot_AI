@@ -10,5 +10,7 @@ public record CookieDetails(
     String sameSite,
     String category,
     String party,
-    String aiExplanation
+    String aiExplanation,
+    int riskScore,
+    String riskLevel
 ) {}

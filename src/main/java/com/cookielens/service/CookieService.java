@@ -16,17 +16,20 @@ public class CookieService {
     private final CookiePartyService partyService;
     private final UrlValidationService validationService;
     private final GroqService groqService;
+    private final PrivacyRiskService riskService;
 
     public CookieService(
             CookieClassifier classifier,
             CookiePartyService partyService,
             UrlValidationService validationService,
-            GroqService groqService) {
+            GroqService groqService,
+            PrivacyRiskService riskService) {
 
         this.classifier = classifier;
         this.partyService = partyService;
         this.validationService = validationService;
         this.groqService = groqService;
+        this.riskService = riskService;
     }
 
     public List<CookieDetails> scanCookies(String url) {
@@ -57,7 +60,6 @@ public class CookieService {
             Page page = context.newPage();
 
             page.navigate(url);
-
             page.waitForTimeout(2000);
 
             cookies = context.cookies();
@@ -88,6 +90,18 @@ public class CookieService {
                             category,
                             party);
 
+            int riskScore =
+                    riskService.calculateRisk(
+                            category,
+                            party,
+                            cookie.secure,
+                            cookie.httpOnly,
+                            String.valueOf(cookie.sameSite),
+                            cookie.expires);
+
+            String riskLevel =
+                    riskService.getRiskLevel(riskScore);
+
             result.add(new CookieDetails(
                     cookie.name,
                     cookie.domain,
@@ -98,7 +112,9 @@ public class CookieService {
                     String.valueOf(cookie.sameSite),
                     category,
                     party,
-                    explanation
+                    explanation,
+                    riskScore,
+                    riskLevel
             ));
         }
 
