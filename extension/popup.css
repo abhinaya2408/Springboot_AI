@@ -10,11 +10,17 @@ body {
     color: #f8fafc;
 }
 
+[hidden] {
+    display: none !important;
+}
+
+/* Header */
+
 header {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 20px;
+    padding: 16px;
     border-bottom: 1px solid #243244;
 }
 
@@ -37,17 +43,20 @@ header p {
     margin: 5px 0 0;
 }
 
+/* Main content */
+
 main {
-    padding: 20px;
-    max-height: 480px;
+    padding: 16px;
+    max-height: 450px;
     overflow-y: auto;
 }
 
 .website-card {
     background: #152033;
-    padding: 15px;
+    padding: 14px;
     border: 1px solid #243244;
     border-radius: 12px;
+    margin-bottom: 14px;
 }
 
 .website-card span {
@@ -61,13 +70,15 @@ main {
     overflow-wrap: anywhere;
 }
 
+/* Welcome screen */
+
 .welcome {
     text-align: center;
-    padding: 24px 10px;
+    padding: 20px 10px;
 }
 
 .shield {
-    font-size: 45px;
+    font-size: 40px;
 }
 
 .welcome h2 {
@@ -81,9 +92,11 @@ main {
     line-height: 1.7;
 }
 
+/* Buttons */
+
 button {
     width: 100%;
-    padding: 13px;
+    padding: 12px;
     border: none;
     border-radius: 9px;
     font-size: 13px;
@@ -117,19 +130,196 @@ button:disabled {
     cursor: not-allowed;
 }
 
+/* Status messages */
+
 #status {
     color: #2dd4bf;
     text-align: center;
     font-size: 12px;
 }
 
+#status.success {
+    color: #4ade80;
+}
+
+#status.error {
+    color: #f87171;
+}
+
+#status.loading {
+    color: #2dd4bf;
+    animation: pulse 1.2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.4;
+    }
+}
+
+/* Risk summary */
+
+.risk-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background: #152033;
+    padding: 16px;
+    border: 1px solid #243244;
+    border-radius: 12px;
+    margin-top: 12px;
+}
+
+/* Donut chart */
+
+.donut {
+    width: 110px;
+    height: 110px;
+    min-width: 110px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.donut-center {
+    width: 86px;
+    height: 86px;
+    background: #152033;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.donut-center strong {
+    font-size: 28px;
+    color: white;
+}
+
+.donut-center span {
+    font-size: 11px;
+    color: #94a3b8;
+}
+
+/* Risk legend */
+
+.legend {
+    flex: 1;
+}
+
+.legend p {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    gap: 8px;
+}
+
+.low {
+    color: #4ade80;
+}
+
+.medium {
+    color: #facc15;
+}
+
+.high {
+    color: #f87171;
+}
+
+h4 {
+    font-size: 11px;
+    letter-spacing: 0.7px;
+    color: #94a3b8;
+    margin: 18px 0 10px;
+}
+
+/* Recommendation cards */
+
+.recommendations {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.recommendation {
+    background: #152033;
+    border: 1px solid #243244;
+    border-radius: 10px;
+    padding: 12px 5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+.recommendation span {
+    font-size: 19px;
+}
+
+.recommendation strong {
+    font-size: 25px;
+}
+
+.recommendation small {
+    font-size: 11px;
+    color: #cbd5e1;
+}
+
+/* Expandable cookie details */
+
+.cookie-section {
+    background: #152033;
+    padding: 14px;
+    border-radius: 10px;
+    margin-top: 14px;
+}
+
+summary {
+    cursor: pointer;
+    font-size: 13px;
+    color: #2dd4bf;
+}
+
+.cookie-item {
+    padding: 12px 0;
+    border-top: 1px solid #334155;
+    margin-top: 12px;
+    overflow-wrap: anywhere;
+}
+
+.cookie-item h3 {
+    font-size: 14px;
+}
+
+.cookie-item p {
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.disclaimer {
+    color: #94a3b8;
+    font-size: 10px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+/* Footer */
+
 footer {
     text-align: center;
-    padding: 15px;
+    padding: 12px;
     color: #94a3b8;
     font-size: 11px;
     border-top: 1px solid #243244;
 }
+
+/* Scrollbar */
 
 ::-webkit-scrollbar {
     width: 5px;
@@ -138,4 +328,101 @@ footer {
 ::-webkit-scrollbar-thumb {
     background: #334155;
     border-radius: 10px;
+}
+/* Expanded CookieLens interface */
+
+body.expanded {
+    width: 100%;
+    min-height: 100vh;
+}
+
+.expanded header {
+    padding: 22px 5%;
+}
+
+.expanded main {
+    max-width: 1200px;
+    max-height: none;
+    margin: auto;
+    padding: 30px;
+    overflow: visible;
+}
+
+.expanded .website-card {
+    padding: 22px;
+}
+
+.expanded .website-card h3 {
+    font-size: 20px;
+}
+
+.expanded .risk-card {
+    padding: 30px;
+    justify-content: center;
+    gap: 60px;
+}
+
+.expanded .donut {
+    width: 200px;
+    height: 200px;
+}
+
+.expanded .donut-center {
+    width: 160px;
+    height: 160px;
+}
+
+.expanded .donut-center strong {
+    font-size: 45px;
+}
+
+.expanded .legend {
+    flex: none;
+    width: 220px;
+}
+
+.expanded .legend p {
+    font-size: 17px;
+}
+
+.expanded .recommendations {
+    gap: 20px;
+}
+
+.expanded .recommendation {
+    padding: 25px;
+}
+
+.expanded .recommendation strong {
+    font-size: 36px;
+}
+
+.expanded .recommendation small {
+    font-size: 15px;
+}
+
+.expanded .cookie-section {
+    padding: 24px;
+}
+
+.expanded .cookie-item {
+    background: #0b1220;
+    padding: 20px;
+    border-radius: 12px;
+}
+
+.expanded .cookie-item p {
+    font-size: 15px;
+}
+
+.expanded summary {
+    font-size: 16px;
+}
+
+.expanded .primary {
+    max-width: 220px;
+}
+
+.expanded h4 {
+    font-size: 14px;
 }

@@ -1,14 +1,17 @@
 {
-  "manifest_version": 3,
-  "name": "CookieLens",
-  "version": "1.0",
-  "description": "AI-Powered Cookie Intelligence and Privacy Assistant",
-  "permissions": ["activeTab"],
-  "host_permissions": [
-    "http://localhost:8080/*"
-  ],
-  "action": {
-    "default_popup": "popup.html",
-    "default_title": "CookieLens"
-  }
+    "manifest_version": 3,
+    "name": "CookieLens",
+    "version": "1.0",
+    "description": "AI-Powered Cookie Intelligence and Privacy Assistant",
+    "permissions": [
+        "activeTab",
+        "storage"
+    ],
+    "host_permissions": [
+        "http://localhost:8080/*"
+    ],
+    "action": {
+        "default_popup": "popup.html",
+        "default_title": "CookieLens"
+    }
 }
