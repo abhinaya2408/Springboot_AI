@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import './App.css'
 import RiskChart from './components/RiskChart'
+import PolicyAnalyzer from './components/PolicyAnalyzer'
 
 function App() {
 
@@ -9,6 +10,7 @@ function App() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [scanned, setScanned] = useState(false)
+  const [tab, setTab] = useState('scanner')
 
   async function scanWebsite(e) {
 
@@ -51,9 +53,29 @@ function App() {
       <header>
         <h1> CookieLens</h1>
         <p>AI-Powered Cookie Intelligence and Privacy Assistant</p>
+        
       </header>
+      <nav>
+
+  <button
+    disabled={loading}
+    className={tab === 'scanner' ? 'active' : ''}
+    onClick={() => setTab('scanner')}>
+    Cookie Scanner
+  </button>
+
+  <button
+    disabled={loading}
+    className={tab === 'policy' ? 'active' : ''}
+    onClick={() => setTab('policy')}>
+    Privacy Policy Analyzer
+  </button>
+
+</nav>
 
       <main>
+        {tab === 'scanner' && (
+    <>
 
         <h2>Website Cookie Scanner</h2>
 
@@ -150,6 +172,12 @@ function App() {
             do not automatically block cookies.
           </p>
         )}
+          </>
+)}
+
+{tab === 'policy' && (
+  <PolicyAnalyzer />
+)}
 
       </main>
 
