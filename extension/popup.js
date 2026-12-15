@@ -77,9 +77,15 @@ if (expandedMode) {
 
             currentUrl = url.origin
 
-            website.textContent = url.hostname
+website.textContent = url.hostname
 
-            scanBtn.disabled = false
+scanBtn.disabled = true
+
+restoreScanResults(currentUrl).finally(() => {
+
+    scanBtn.disabled = false
+
+})
         }
     )
 }
@@ -118,15 +124,29 @@ scanBtn.addEventListener('click', async function () {
 
         const cookies = await response.json()
 
-        scannedCookies = cookies
+scannedCookies = cookies
 
-        statusEl.className = 'success'
+statusEl.className = 'success'
 
-        statusEl.textContent = '✓ Scan completed'
+statusEl.textContent = '✓ Scan completed'
 
-        displayResults(cookies)
+displayResults(cookies)
 
-        dashboardBtn.disabled = false
+// Save results permanently in Chrome Storage
+
+try {
+
+    await saveScanResults(currentUrl, cookies)
+
+} catch (error) {
+
+    console.error(
+        'Unable to save scan results:',
+        error
+    )
+}
+
+dashboardBtn.disabled = false
 
     } catch (error) {
 
@@ -280,6 +300,7 @@ function displayResults(cookies) {
     `
 
     displayCookies(cookies)
+    
 
 if (expandedMode) {
     displayAnalytics(cookies)
@@ -1710,5 +1731,98 @@ async function deleteWebsiteHistory(url, button) {
         button.disabled = false
 
         button.textContent = 'Delete History'
+    }
+}
+// ==========================================
+// PERSISTENT COOKIE SCAN RESULTS
+// ==========================================
+
+
+// Generate storage key for each website
+
+function getScanStorageKey(url) {
+
+    return 'cookielens_scan_' +
+        new URL(url).origin
+}
+
+
+// Save scan results
+
+async function saveScanResults(url, cookies) {
+
+    const key = getScanStorageKey(url)
+
+    await chrome.storage.local.set({
+
+        [key]: {
+
+            url: url,
+
+            cookies: cookies,
+
+            scannedAt: new Date().toISOString()
+
+        }
+
+    })
+}
+
+
+// Restore previous scan results
+
+async function restoreScanResults(url) {
+
+    try {
+
+        const key = getScanStorageKey(url)
+
+        const stored =
+            await chrome.storage.local.get(key)
+
+        const savedScan = stored[key]
+
+        if (!savedScan ||
+            !Array.isArray(savedScan.cookies)) {
+
+            return false
+        }
+
+        // Avoid showing another website's results
+
+        if (new URL(currentUrl).origin !==
+            new URL(url).origin) {
+
+            return false
+        }
+
+        scannedCookies = savedScan.cookies
+
+displayResults(scannedCookies)
+
+dashboardBtn.disabled = false
+
+welcome.hidden = true
+
+        statusEl.className = 'success'
+
+        statusEl.textContent =
+            'Saved scan: ' +
+            new Date(
+                savedScan.scannedAt
+            ).toLocaleString()
+
+        scanBtn.textContent = 'Scan Again'
+
+        return true
+
+    } catch (error) {
+
+        console.error(
+            'Unable to restore scan results:',
+            error
+        )
+
+        return false
     }
 }
