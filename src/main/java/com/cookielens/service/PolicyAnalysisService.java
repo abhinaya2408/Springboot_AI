@@ -9,7 +9,9 @@ import org.springframework.stereotype.Service;
 public class PolicyAnalysisService {
 
     private final PolicyExtractionService extractionService;
+
     private final PolicyRetrievalService retrievalService;
+
     private final GroqService groqService;
 
     public PolicyAnalysisService(
@@ -22,20 +24,25 @@ public class PolicyAnalysisService {
         this.groqService = groqService;
     }
 
-    public Map<String, Object> analyze(String url) {
+    public Map<String, Object> analyzePolicy(String url) {
+
+        // Step 1: Extract privacy policy text
 
         String policyText =
                 extractionService.extractPolicy(url);
 
+        // Step 2: Retrieve relevant policy chunks
+
         List<String> chunks =
-                retrievalService.retrieveRelevantChunks(
-                        policyText);
+                retrievalService.retrieveRelevantChunks(policyText);
 
         if (chunks.isEmpty()) {
 
             throw new IllegalArgumentException(
-                "No relevant privacy information found");
+                    "No relevant privacy policy information found");
         }
+
+        // Step 3: Prepare context for AI
 
         StringBuilder context = new StringBuilder();
 
@@ -48,16 +55,19 @@ public class PolicyAnalysisService {
                    .append("\n\n");
         }
 
+        // Step 4: Generate simplified AI summary
+
         String analysis =
-                groqService.analyzePolicy(
-                        context.toString());
+                groqService.analyzePolicy(context.toString());
+
+        // Step 5: Return response
 
         return Map.of(
-            "policyUrl", url,
-            "totalCharacters", policyText.length(),
-            "retrievedChunks", chunks.size(),
-            "analysis", analysis,
-            "evidence", chunks
+                "policyUrl", url,
+                "totalCharacters", policyText.length(),
+                "retrievedChunks", chunks.size(),
+                "analysis", analysis,
+                "evidence", chunks
         );
     }
 }

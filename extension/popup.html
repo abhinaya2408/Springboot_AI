@@ -19,6 +19,19 @@
     </header>
 
     <main>
+        <nav id="dashboardNav" class="dashboard-nav" hidden>
+
+    <button id="cookieTab" class="nav-btn active">
+        Cookie Analysis
+    </button>
+
+    <button id="policyTab" class="nav-btn">
+        Privacy Policy
+    </button>
+
+</nav>
+
+<section id="cookieView">
 
         <div class="website-card">
             <span>Current Website</span>
@@ -47,6 +60,46 @@
         <button id="dashboardBtn" class="secondary" disabled>
     Expand Analysis ⤢
 </button>
+</section>
+
+<section id="policyView" hidden>
+
+    <h2 class="dashboard-heading">
+        Privacy Policy Intelligence
+    </h2>
+
+    <p class="policy-description">
+        Understand how websites collect, use,
+        store and share your personal information.
+    </p>
+
+    <div class="policy-card">
+
+        <label for="policyUrl">
+            Privacy Policy URL
+        </label>
+
+        <input
+            type="url"
+            id="policyUrl"
+            placeholder="https://example.com/privacy"
+        >
+
+        <button id="findPolicyBtn" class="secondary">
+            Detect Privacy Policy ↗
+        </button>
+
+        <button id="analyzePolicyBtn" class="primary">
+            Analyze Privacy Policy
+        </button>
+
+    </div>
+
+    <p id="policyStatus"></p>
+
+    <div id="policyResults"></div>
+
+</section>
 
     </main>
 

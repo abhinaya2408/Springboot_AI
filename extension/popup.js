@@ -863,3 +863,437 @@ function renderCookieRows(cookies) {
 
     })
 }
+// Privacy Policy Analysis Integration
+
+// Privacy Policy Analysis Integration
+
+if (expandedMode) {
+    initializePolicyDashboard()
+}
+
+function initializePolicyDashboard() {
+
+    const navigation =
+        document.getElementById('dashboardNav')
+
+    const cookieTab =
+        document.getElementById('cookieTab')
+
+    const policyTab =
+        document.getElementById('policyTab')
+
+    const cookieView =
+        document.getElementById('cookieView')
+
+    const policyView =
+        document.getElementById('policyView')
+
+    navigation.hidden = false
+
+    // Cookie Analysis navigation
+
+    cookieTab.addEventListener('click', function () {
+
+        cookieView.hidden = false
+        policyView.hidden = true
+
+        cookieTab.classList.add('active')
+        policyTab.classList.remove('active')
+    })
+
+    // Privacy Policy navigation
+
+    policyTab.addEventListener('click', function () {
+
+        cookieView.hidden = true
+        policyView.hidden = false
+
+        cookieTab.classList.remove('active')
+        policyTab.classList.add('active')
+    })
+
+    // Automatically detect privacy policy
+
+    document.getElementById('findPolicyBtn')
+        .addEventListener('click', detectPrivacyPolicy)
+
+    // Analyze privacy policy
+
+    document.getElementById('analyzePolicyBtn')
+        .addEventListener('click', analyzePrivacyPolicy)
+}
+
+
+// Automatically detect privacy policy URL
+
+async function detectPrivacyPolicy() {
+
+    const button =
+        document.getElementById('findPolicyBtn')
+
+    const status =
+        document.getElementById('policyStatus')
+
+    const input =
+        document.getElementById('policyUrl')
+
+    const analyzeBtn =
+        document.getElementById('analyzePolicyBtn')
+
+    if (!currentUrl) {
+
+        status.textContent = 'Website URL unavailable.'
+        status.className = 'error'
+
+        return
+    }
+
+    button.disabled = true
+    analyzeBtn.disabled = true
+
+    button.textContent = 'Detecting...'
+
+    status.className = 'loading'
+
+    status.textContent =
+        'Finding the privacy policy...'
+
+    try {
+
+        const response = await fetch(
+            'http://localhost:8080/api/policy/discover?url='
+            + encodeURIComponent(currentUrl)
+        )
+
+        if (!response.ok) {
+            throw new Error('Policy not found')
+        }
+
+        const data = await response.json()
+
+        input.value = data.policyUrl
+
+        document.getElementById('policyResults')
+            .replaceChildren()
+
+        status.className = 'success'
+
+        status.textContent =
+            '✓ Privacy policy detected. Review the URL before analyzing.'
+
+    } catch (error) {
+
+        status.className = 'error'
+
+        status.textContent =
+            'Could not detect the policy. Please enter its URL manually.'
+
+    } finally {
+
+        button.disabled = false
+        analyzeBtn.disabled = false
+
+        button.textContent = 'Detect Privacy Policy'
+    }
+}
+
+
+// Analyze privacy policy
+
+async function analyzePrivacyPolicy() {
+
+    const policyUrl =
+        document.getElementById('policyUrl')
+            .value.trim()
+
+    const policyStatus =
+        document.getElementById('policyStatus')
+
+    const policyResults =
+        document.getElementById('policyResults')
+
+    const analyzeBtn =
+        document.getElementById('analyzePolicyBtn')
+
+    const detectBtn =
+        document.getElementById('findPolicyBtn')
+
+    // Validate URL
+
+    try {
+
+        const url = new URL(policyUrl)
+
+        if (!['http:', 'https:'].includes(url.protocol)) {
+            throw new Error('Invalid URL')
+        }
+
+    } catch (error) {
+
+        policyStatus.className = 'error'
+
+        policyStatus.textContent =
+            'Please enter a valid privacy policy URL.'
+
+        return
+    }
+
+    analyzeBtn.disabled = true
+    detectBtn.disabled = true
+
+    analyzeBtn.textContent = 'Analyzing...'
+
+    policyResults.replaceChildren()
+
+    policyStatus.className = 'loading'
+
+    policyStatus.textContent =
+        'Generating a simple privacy summary...'
+
+    try {
+
+        const response = await fetch(
+            'http://localhost:8080/api/policy/analyze?url='
+            + encodeURIComponent(policyUrl)
+        )
+
+        if (!response.ok) {
+            throw new Error('Policy analysis failed')
+        }
+
+        const data = await response.json()
+
+        displayPolicyResults(data)
+
+        policyStatus.className = 'success'
+
+        policyStatus.textContent =
+            '✓ Policy analysis request completed'
+
+    } catch (error) {
+
+        policyStatus.className = 'error'
+
+        policyStatus.textContent =
+            'Unable to analyze policy. Check the URL and backend.'
+
+    } finally {
+
+        analyzeBtn.disabled = false
+        detectBtn.disabled = false
+
+        analyzeBtn.textContent =
+            'Analyze Privacy Policy'
+    }
+}
+
+
+// Display simplified privacy summary
+
+function displayPolicyResults(data) {
+
+    const container =
+        document.getElementById('policyResults')
+
+    container.replaceChildren()
+
+    const heading = document.createElement('h2')
+
+    heading.className = 'dashboard-heading'
+
+    heading.textContent = 'Privacy Policy Summary'
+
+    container.appendChild(heading)
+
+    const grid = document.createElement('div')
+
+    grid.className = 'privacy-summary-grid'
+
+    const topics = [
+
+        ['Data Collection', '📋'],
+
+        ['Cookies and Tracking', '🍪'],
+
+        ['Personalized Ads', '🎯'],
+
+        ['Data Sharing', '👥'],
+
+        ['Data Retention', '🕒'],
+
+        ['Privacy Rights', '🛡️'],
+
+        ['What You Should Do', '💡']
+
+    ]
+
+    const analysis = data.analysis || ''
+
+    const lines = analysis.split('\n')
+
+    const summaries = new Map()
+
+    // Separate each topic and its explanation
+
+    lines.forEach(line => {
+
+        const clean = line
+            .replace(/\*\*/g, '')
+            .replace(/^\s*(?:\d+[.)]\s*|[-#]+\s*)/, '')
+            .trim()
+
+        const separator = clean.indexOf(':')
+
+        if (separator !== -1) {
+
+            const title = clean
+                .substring(0, separator)
+                .trim()
+                .toLowerCase()
+
+            const content = clean
+                .substring(separator + 1)
+                .trim()
+
+            summaries.set(title, content)
+        }
+    })
+
+    const recognized = topics.some(([title]) =>
+        summaries.has(title.toLowerCase())
+    )
+
+    // Generate summary cards
+
+    if (recognized) {
+
+        topics.forEach(([title, icon]) => {
+
+            const card =
+                document.createElement('div')
+
+            card.className = 'privacy-summary-card'
+
+            if (title === 'What You Should Do') {
+
+                card.classList.add('suggestion-card')
+            }
+
+            const symbol =
+                document.createElement('div')
+
+            symbol.className = 'privacy-icon'
+
+            symbol.textContent = icon
+
+            const name =
+                document.createElement('h3')
+
+            name.textContent = title
+
+            const description =
+                document.createElement('p')
+
+            description.textContent =
+                summaries.get(title.toLowerCase())
+                || 'Summary unavailable for this topic.'
+
+            card.append(
+                symbol,
+                name,
+                description
+            )
+
+            grid.appendChild(card)
+
+        })
+
+        container.appendChild(grid)
+
+    } else {
+
+        // Fallback if AI returns a different format
+
+        const fallback =
+            document.createElement('p')
+
+        fallback.className = 'policy-analysis'
+
+        fallback.textContent =
+            analysis || 'AI summary unavailable.'
+
+        container.appendChild(fallback)
+    }
+
+
+    // Original policy evidence and technical details
+
+    const evidenceSection =
+        document.createElement('details')
+
+    evidenceSection.className = 'policy-evidence'
+
+    const summary =
+        document.createElement('summary')
+
+    summary.textContent =
+        'View Original Policy Evidence & Technical Details'
+
+    evidenceSection.appendChild(summary)
+
+    // Technical statistics
+
+    const statistics =
+        document.createElement('p')
+
+    statistics.className = 'technical-stats'
+
+    statistics.textContent =
+        'Extracted characters: ' + data.totalCharacters
+        + ' | Retrieved chunks: ' + data.retrievedChunks
+
+    evidenceSection.appendChild(statistics)
+
+    // Retrieved policy excerpts
+
+    const evidence = data.evidence || []
+
+    evidence.forEach((chunk, index) => {
+
+        const card =
+            document.createElement('div')
+
+        card.className = 'evidence-card'
+
+        const title =
+            document.createElement('h3')
+
+        title.textContent =
+            'Excerpt ' + (index + 1)
+
+        const content =
+            document.createElement('p')
+
+        content.textContent = chunk
+
+        card.append(title, content)
+
+        evidenceSection.appendChild(card)
+
+    })
+
+    container.appendChild(evidenceSection)
+
+    // Disclaimer
+
+    const disclaimer =
+        document.createElement('p')
+
+    disclaimer.className = 'disclaimer'
+
+    disclaimer.textContent =
+        'AI-generated summary based on selected policy excerpts. '
+        + 'It may not cover the entire privacy policy.'
+
+    container.appendChild(disclaimer)
+}
