@@ -1121,3 +1121,18 @@ body.expanded {
         gap: 5px;
     }
 }
+/* User-friendly error messages */
+
+#status.error,
+#policyStatus.error,
+#historyStatus.error {
+
+    background: #3f1d29;
+    color: #fca5a5;
+    border: 1px solid #7f1d1d;
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 13px;
+    line-height: 1.6;
+    text-align: center;
+}

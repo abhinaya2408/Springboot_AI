@@ -111,7 +111,7 @@ scanBtn.addEventListener('click', async function () {
 
     try {
 
-        const response = await fetch(
+        const response = await fetchWithTimeout(
             'http://localhost:8080/api/scan?url='
             + encodeURIComponent(currentUrl)
         )
@@ -150,16 +150,13 @@ dashboardBtn.disabled = false
 
     } catch (error) {
 
-        scannedCookies = null
+    console.error(error)
 
-        statusEl.className = 'error'
+    statusEl.className = 'error'
 
-        statusEl.textContent =
-            'Scan failed. Check Spring Boot and try again.'
+    statusEl.textContent = error.message
 
-        welcome.hidden = false
-
-    } finally {
+} finally {
 
         scanBtn.disabled = false
 
@@ -1058,14 +1055,13 @@ async function analyzePrivacyPolicy() {
 
     } catch (error) {
 
-        policyStatus.className = 'error'
+    console.error(error)
 
-        policyStatus.textContent =
-            'Please enter a valid privacy policy URL.'
+    policyStatus.className = 'error'
 
-        return
-    }
+    policyStatus.textContent = error.message
 
+}
     analyzeBtn.disabled = true
     detectBtn.disabled = true
 
@@ -1414,12 +1410,13 @@ async function loadScanHistory() {
 
     } catch (error) {
 
-        status.className = 'error'
+    console.error(error)
 
-        status.textContent =
-            'Unable to load history. Check Spring Boot and MySQL.'
+    status.className = 'error'
 
-    } finally {
+    status.textContent = error.message
+
+}finally {
 
         refreshBtn.disabled = false
     }
@@ -1824,5 +1821,91 @@ welcome.hidden = true
         )
 
         return false
+    }
+}
+
+// ==========================================
+// USER-FRIENDLY ERROR HANDLING
+// ==========================================
+
+async function fetchWithTimeout(url, options = {}) {
+
+    const controller = new AbortController()
+
+    const timeout = setTimeout(() => {
+
+        controller.abort()
+
+    }, 120000)
+
+    try {
+
+        const response = await fetch(url, {
+
+            ...options,
+
+            signal: controller.signal
+
+        })
+
+        if (!response.ok) {
+
+            switch (response.status) {
+
+                case 400:
+                    throw new Error(
+                        'Unable to process this request. Check the website URL.'
+                    )
+
+                case 404:
+                    throw new Error(
+                        'Requested information could not be found.'
+                    )
+
+                case 429:
+                    throw new Error(
+                        'Too many requests. Please try again later.'
+                    )
+
+                case 500:
+                    throw new Error(
+                        'CookieLens server encountered an error.'
+                    )
+
+                case 503:
+                    throw new Error(
+                        'Service temporarily unavailable.'
+                    )
+
+                default:
+                    throw new Error(
+                        'Request failed. Please try again.'
+                    )
+            }
+        }
+
+        return response
+
+    } catch (error) {
+
+        if (error.name === 'AbortError') {
+
+            throw new Error(
+                'The request is taking too long. Please try again.'
+            )
+        }
+
+        if (error instanceof TypeError) {
+
+            throw new Error(
+                'Unable to connect to CookieLens server. Make sure Spring Boot is running.'
+            )
+        }
+
+        throw error
+
+    } finally {
+
+        clearTimeout(timeout)
     }
 }
