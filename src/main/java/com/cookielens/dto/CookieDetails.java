@@ -12,5 +12,7 @@ public record CookieDetails(
     String party,
     String aiExplanation,
     int riskScore,
-    String riskLevel
+    String riskLevel,
+    String recommendation,
+    String recommendationReason
 ) {}

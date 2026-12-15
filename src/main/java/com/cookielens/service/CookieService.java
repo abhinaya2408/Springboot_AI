@@ -17,19 +17,22 @@ public class CookieService {
     private final UrlValidationService validationService;
     private final GroqService groqService;
     private final PrivacyRiskService riskService;
+    private final RecommendationService recommendationService;
 
     public CookieService(
             CookieClassifier classifier,
             CookiePartyService partyService,
             UrlValidationService validationService,
             GroqService groqService,
-            PrivacyRiskService riskService) {
+            PrivacyRiskService riskService,
+            RecommendationService recommendationService) {
 
         this.classifier = classifier;
         this.partyService = partyService;
         this.validationService = validationService;
         this.groqService = groqService;
         this.riskService = riskService;
+        this.recommendationService = recommendationService;
     }
 
     public List<CookieDetails> scanCookies(String url) {
@@ -102,6 +105,14 @@ public class CookieService {
             String riskLevel =
                     riskService.getRiskLevel(riskScore);
 
+            String recommendation =
+                    recommendationService.recommend(
+                            category, riskScore);
+
+            String reason =
+                    recommendationService.getReason(
+                            category, riskScore);
+
             result.add(new CookieDetails(
                     cookie.name,
                     cookie.domain,
@@ -114,7 +125,9 @@ public class CookieService {
                     party,
                     explanation,
                     riskScore,
-                    riskLevel
+                    riskLevel,
+                    recommendation,
+                    reason
             ));
         }
 
