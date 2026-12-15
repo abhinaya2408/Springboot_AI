@@ -876,53 +876,60 @@ function initializePolicyDashboard() {
     const navigation =
         document.getElementById('dashboardNav')
 
-    const cookieTab =
-        document.getElementById('cookieTab')
-
-    const policyTab =
-        document.getElementById('policyTab')
-
-    const cookieView =
-        document.getElementById('cookieView')
-
-    const policyView =
-        document.getElementById('policyView')
-
     navigation.hidden = false
 
-    // Cookie Analysis navigation
+    const tabs = [
 
-    cookieTab.addEventListener('click', function () {
+        {
+            button: document.getElementById('cookieTab'),
+            view: document.getElementById('cookieView')
+        },
 
-        cookieView.hidden = false
-        policyView.hidden = true
+        {
+            button: document.getElementById('policyTab'),
+            view: document.getElementById('policyView')
+        },
 
-        cookieTab.classList.add('active')
-        policyTab.classList.remove('active')
+        {
+            button: document.getElementById('historyTab'),
+            view: document.getElementById('historyView')
+        }
+
+    ]
+
+    tabs.forEach(selected => {
+
+        selected.button.addEventListener('click', function () {
+
+            tabs.forEach(tab => {
+
+                tab.view.hidden = tab !== selected
+
+                tab.button.classList.toggle(
+                    'active',
+                    tab === selected
+                )
+
+            })
+
+            if (selected.button.id === 'historyTab') {
+
+                loadScanHistory()
+            }
+
+        })
+
     })
-
-    // Privacy Policy navigation
-
-    policyTab.addEventListener('click', function () {
-
-        cookieView.hidden = true
-        policyView.hidden = false
-
-        cookieTab.classList.remove('active')
-        policyTab.classList.add('active')
-    })
-
-    // Automatically detect privacy policy
 
     document.getElementById('findPolicyBtn')
         .addEventListener('click', detectPrivacyPolicy)
 
-    // Analyze privacy policy
-
     document.getElementById('analyzePolicyBtn')
         .addEventListener('click', analyzePrivacyPolicy)
-}
 
+    document.getElementById('refreshHistoryBtn')
+        .addEventListener('click', loadScanHistory)
+}
 
 // Automatically detect privacy policy URL
 
@@ -1296,4 +1303,412 @@ function displayPolicyResults(data) {
         + 'It may not cover the entire privacy policy.'
 
     container.appendChild(disclaimer)
+}
+// ==========================================
+// SCAN HISTORY WITH DUPLICATE REMOVAL
+// ==========================================
+
+
+// Generate a unique website key
+
+function getWebsiteKey(url) {
+
+    return new URL(url).hostname
+        .toLowerCase()
+        .replace(/^www\./, '')
+}
+
+
+// Load scan history
+
+async function loadScanHistory() {
+
+    const status =
+        document.getElementById('historyStatus')
+
+    const refreshBtn =
+        document.getElementById('refreshHistoryBtn')
+
+    if (refreshBtn.disabled) {
+        return
+    }
+
+    refreshBtn.disabled = true
+
+    status.className = 'loading'
+
+    status.textContent = 'Loading scan history...'
+
+    try {
+
+        const response = await fetch(
+            'http://localhost:8080/api/history'
+        )
+
+        if (!response.ok) {
+
+            throw new Error('Unable to load history')
+        }
+
+        const history = await response.json()
+
+        // Sort latest scans first
+
+        history.sort((a, b) =>
+            new Date(b.scannedAt) -
+            new Date(a.scannedAt)
+            || b.id - a.id
+        )
+
+        // Remove duplicate websites
+
+        const uniqueHistory = new Map()
+
+        history.forEach(item => {
+
+            const website =
+                getWebsiteKey(item.websiteUrl)
+
+            if (!uniqueHistory.has(website)) {
+
+                uniqueHistory.set(website, item)
+            }
+
+        })
+
+        // Convert Map into array
+
+        const filteredHistory =
+            Array.from(uniqueHistory.values())
+
+        // Display latest scan of each website
+
+        displayHistory(filteredHistory)
+
+        status.className = 'success'
+
+        status.textContent =
+            filteredHistory.length +
+            ' unique websites found'
+
+    } catch (error) {
+
+        status.className = 'error'
+
+        status.textContent =
+            'Unable to load history. Check Spring Boot and MySQL.'
+
+    } finally {
+
+        refreshBtn.disabled = false
+    }
+}
+
+
+// Display scan history
+
+function displayHistory(history) {
+
+    const stats =
+        document.getElementById('historyStats')
+
+    const results =
+        document.getElementById('historyResults')
+
+    stats.replaceChildren()
+
+    results.replaceChildren()
+
+    // Calculate statistics
+
+    const totalCookies = history.reduce(
+        (sum, item) =>
+            sum + item.totalCookies,
+        0
+    )
+
+    const highRiskCookies = history.reduce(
+        (sum, item) =>
+            sum + item.highRiskCookies,
+        0
+    )
+
+    // Display summary cards
+
+    stats.innerHTML = `
+
+        <div class="history-stats-grid">
+
+            <div class="overview-card">
+
+                <p>Websites Scanned</p>
+
+                <h2 class="teal">
+                    ${history.length}
+                </h2>
+
+            </div>
+
+            <div class="overview-card">
+
+                <p>Cookies in Latest Scans</p>
+
+                <h2 class="teal">
+                    ${totalCookies}
+                </h2>
+
+            </div>
+
+            <div class="overview-card">
+
+                <p>High Risk Cookies</p>
+
+                <h2 class="high">
+                    ${highRiskCookies}
+                </h2>
+
+            </div>
+
+        </div>
+    `
+
+    // Empty history
+
+    if (history.length === 0) {
+
+        results.textContent =
+            'No scan history available. Scan a website first.'
+
+        return
+    }
+
+    // Display each website
+
+    history.forEach(item => {
+
+        const card = document.createElement('div')
+
+        card.className = 'history-card'
+
+        const header = document.createElement('div')
+
+        header.className = 'history-card-header'
+
+        const info = document.createElement('div')
+
+        // Website name
+
+        const website = document.createElement('h3')
+
+        website.textContent =
+            getWebsiteKey(item.websiteUrl)
+
+        // Latest scan date
+
+        const date = document.createElement('p')
+
+        date.textContent =
+            'Latest scan: ' +
+            new Date(item.scannedAt).toLocaleString()
+
+        info.append(website, date)
+
+        // Delete button
+
+        const deleteBtn =
+            document.createElement('button')
+
+        deleteBtn.className = 'delete-history-btn'
+
+        deleteBtn.textContent = 'Delete History'
+
+        deleteBtn.addEventListener('click', function () {
+
+            deleteWebsiteHistory(
+                item.websiteUrl,
+                deleteBtn
+            )
+
+        })
+
+        header.append(info, deleteBtn)
+
+        // Cookie statistics
+
+        const counts = document.createElement('div')
+
+        counts.className = 'history-counts'
+
+        const values = [
+
+            [
+                'Total Cookies',
+                item.totalCookies,
+                'teal'
+            ],
+
+            [
+                'Low Risk',
+                item.lowRiskCookies,
+                'low'
+            ],
+
+            [
+                'Medium Risk',
+                item.mediumRiskCookies,
+                'medium'
+            ],
+
+            [
+                'High Risk',
+                item.highRiskCookies,
+                'high'
+            ]
+
+        ]
+
+        values.forEach(([label, value, color]) => {
+
+            const box =
+                document.createElement('div')
+
+            box.className = 'history-count'
+
+            const number =
+                document.createElement('strong')
+
+            number.className = color
+
+            number.textContent = value
+
+            const title =
+                document.createElement('small')
+
+            title.textContent = label
+
+            box.append(number, title)
+
+            counts.appendChild(box)
+
+        })
+
+        // Risk distribution bar
+
+        const bar = document.createElement('div')
+
+        bar.className = 'history-risk-bar'
+
+        const riskValues = [
+
+            [item.lowRiskCookies, '#4ade80'],
+
+            [item.mediumRiskCookies, '#facc15'],
+
+            [item.highRiskCookies, '#f87171']
+
+        ]
+
+        riskValues.forEach(([count, color]) => {
+
+            const segment =
+                document.createElement('div')
+
+            segment.style.background = color
+
+            segment.style.width = item.totalCookies
+                ? (count / item.totalCookies * 100) + '%'
+                : '0%'
+
+            bar.appendChild(segment)
+
+        })
+
+        card.append(header, counts, bar)
+
+        results.appendChild(card)
+
+    })
+}
+
+
+// Delete all history records of a selected website
+
+async function deleteWebsiteHistory(url, button) {
+
+    const website = getWebsiteKey(url)
+
+    const confirmed = confirm(
+        'Delete all saved scan records for ' +
+        website + '?'
+    )
+
+    if (!confirmed) {
+        return
+    }
+
+    button.disabled = true
+
+    button.textContent = 'Deleting...'
+
+    const status =
+        document.getElementById('historyStatus')
+
+    try {
+
+        // Retrieve all saved history records
+
+        const response = await fetch(
+            'http://localhost:8080/api/history'
+        )
+
+        if (!response.ok) {
+
+            throw new Error('Unable to retrieve history')
+        }
+
+        const history = await response.json()
+
+        // Find all records of selected website
+
+        const matchingRecords = history.filter(item =>
+            getWebsiteKey(item.websiteUrl) === website
+        )
+
+        // Delete matching records
+
+        for (const item of matchingRecords) {
+
+            const deleteResponse = await fetch(
+                'http://localhost:8080/api/history/' +
+                item.id,
+                {
+                    method: 'DELETE'
+                }
+            )
+
+            if (!deleteResponse.ok) {
+
+                throw new Error('Delete failed')
+            }
+        }
+
+        // Refresh dashboard
+
+        await loadScanHistory()
+
+    } catch (error) {
+
+        await loadScanHistory()
+
+        status.className = 'error'
+
+        status.textContent =
+            'Deletion could not be completed. Some records may remain.'
+
+    } finally {
+
+        button.disabled = false
+
+        button.textContent = 'Delete History'
+    }
 }

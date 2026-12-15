@@ -29,6 +29,10 @@
         Privacy Policy
     </button>
 
+    <button id="historyTab" class="nav-btn">
+        Scan History
+    </button>
+
 </nav>
 
 <section id="cookieView">
@@ -98,6 +102,33 @@
     <p id="policyStatus"></p>
 
     <div id="policyResults"></div>
+
+</section>
+<section id="historyView" hidden>
+
+    <div class="history-header">
+
+        <div>
+            <h2 class="dashboard-heading">
+                Scan History
+            </h2>
+
+            <p class="policy-description">
+                View the latest privacy analysis of each website.
+            </p>
+        </div>
+
+        <button id="refreshHistoryBtn" class="secondary">
+            ↻ Refresh
+        </button>
+
+    </div>
+
+    <div id="historyStats"></div>
+
+    <p id="historyStatus"></p>
+
+    <div id="historyResults"></div>
 
 </section>
 
