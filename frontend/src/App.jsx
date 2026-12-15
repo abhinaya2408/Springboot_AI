@@ -2,6 +2,7 @@ import { useState } from 'react'
 import './App.css'
 import RiskChart from './components/RiskChart'
 import PolicyAnalyzer from './components/PolicyAnalyzer'
+import ScanHistory from './components/ScanHistory'
 
 function App() {
 
@@ -69,6 +70,13 @@ function App() {
     className={tab === 'policy' ? 'active' : ''}
     onClick={() => setTab('policy')}>
     Privacy Policy Analyzer
+  </button>
+
+  <button
+    disabled={loading}
+    className={tab === 'history' ? 'active' : ''}
+    onClick={() => setTab('history')}>
+    Scan History
   </button>
 
 </nav>
@@ -177,6 +185,9 @@ function App() {
 
 {tab === 'policy' && (
   <PolicyAnalyzer />
+)}
+{tab === 'history' && (
+  <ScanHistory />
 )}
 
       </main>
